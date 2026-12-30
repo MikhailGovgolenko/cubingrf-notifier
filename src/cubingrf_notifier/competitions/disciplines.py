@@ -18,6 +18,9 @@ DISCIPLINES: list[tuple[str, str]] = [
     ("444bf", "4x4 Blindfolded"),
     ("555bf", "5x5 Blindfolded"),
     ("333mbf", "3x3 Multi-Blind"),
+    # Face Turning Octahedron: official WCA event from 2027-01-02. Clock stays
+    # in the catalog until it is retired after Worlds 2027 (2027-07-18).
+    ("fto", "FTO"),
 ]
 
 DISCIPLINE_LABELS: dict[str, str] = dict(DISCIPLINES)
@@ -41,6 +44,7 @@ DISCIPLINE_SHORT_LABELS: dict[str, str] = {
     "444bf": "4BLD",
     "555bf": "5BLD",
     "333mbf": "MBLD",
+    "fto": "FTO",
 }
 
 ALL_DISCIPLINE_CODES: list[str] = [code for code, _ in DISCIPLINES]
