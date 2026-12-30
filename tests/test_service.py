@@ -30,13 +30,14 @@ class FakeSource:
         return list(self.dtos)
 
 
-def _dto(ext_id, reg_status, name_en=None):
+def _dto(ext_id, reg_status, name_en=None, disciplines=None):
     return CompetitionDTO(
         external_id=ext_id,
         name=ext_id,
         name_en=name_en,
         date=datetime(2026, 11, 1, tzinfo=timezone.utc),
         reg_status=reg_status,
+        disciplines=disciplines,
     )
 
 
@@ -140,6 +141,31 @@ async def test_existing_competition_name_en_is_not_wiped(session):
     await service.check_new_competitions()
     await session.flush()
     assert (await _get(session, "Cup")).name_en == "Russia Speedcubing Cup V 2026"
+
+
+async def test_existing_competition_disciplines_are_refreshed(session):
+    source = FakeSource([_dto("SPBChristmas2027", "open", disciplines=["333", "clock"])])
+    service = CompetitionService(source, session)
+    await service.check_new_competitions()
+    await session.flush()
+    assert (await _get(session, "SPBChristmas2027")).disciplines == ["333", "clock"]
+
+    source.dtos = [_dto("SPBChristmas2027", "open", disciplines=["333", "fto"])]
+    await service.check_new_competitions()
+    await session.flush()
+    assert (await _get(session, "SPBChristmas2027")).disciplines == ["333", "fto"]
+
+
+async def test_existing_competition_disciplines_are_not_wiped(session):
+    source = FakeSource([_dto("Cup", "open", disciplines=["333", "fto"])])
+    service = CompetitionService(source, session)
+    await service.check_new_competitions()
+    await session.flush()
+
+    source.dtos = [_dto("Cup", "open", disciplines=[])]
+    await service.check_new_competitions()
+    await session.flush()
+    assert (await _get(session, "Cup")).disciplines == ["333", "fto"]
 
 
 async def test_new_competition_persists_registration_end(session):

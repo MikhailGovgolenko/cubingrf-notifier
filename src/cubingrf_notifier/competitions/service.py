@@ -133,6 +133,17 @@ class CompetitionService:
                         existing.external_id,
                         dto.name_en,
                     )
+                # The site can add or remove events on an already listed
+                # competition (e.g. FTO appearing for 2027 events). Never wipe
+                # the stored list when a scrape yields no icons at all.
+                if dto.disciplines and existing.disciplines != dto.disciplines:
+                    existing.disciplines = dto.disciplines
+                    logger.info(
+                        "Updated disciplines for %s (%s): %s",
+                        existing.name,
+                        existing.external_id,
+                        dto.disciplines,
+                    )
                 continue
             try:
                 comp = await self.repo.add_competition(dto)
